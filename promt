@@ -1,0 +1,199 @@
+📱 Transport Android Ilovasi — Prompt (Kotlin)
+
+🎯 Loyiha Nomi
+TransportGo — O'zbekiston transport yo'lovchilar Android ilovasi
+
+🛠️ Texnik Stack
+ElementTexnologiyaTilKotlinMin SDKAPI 24 (Android 7.0)Target SDKAPI 34 (Android 14)UIJetpack ComposeNavigatsiyaNavigation ComposeStateViewModel + StateFlowDI— (yo'q, soda bo'lsin)BackendYO'Q — faqat mock/hardcoded dataMa'lumot saqlashSharedPreferences (sozlamalar uchun)
+
+📁 Loyiha Tuzilmasi
+app/
+└── src/main/
+    ├── java/com/example/transportgo/
+    │   ├── MainActivity.kt
+    │   ├── navigation/
+    │   │   └── AppNavigation.kt
+    │   ├── data/
+    │   │   └── MockData.kt
+    │   ├── model/
+    │   │   ├── Route.kt
+    │   │   ├── Stop.kt
+    │   │   └── Ticket.kt
+    │   ├── viewmodel/
+    │   │   └── MainViewModel.kt
+    │   └── ui/
+    │       ├── screens/
+    │       │   ├── HomeScreen.kt
+    │       │   ├── RoutesScreen.kt
+    │       │   ├── TicketScreen.kt
+    │       │   ├── TrackingScreen.kt
+    │       │   └── ProfileScreen.kt
+    │       ├── components/
+    │       │   ├── BottomNavBar.kt
+    │       │   ├── RouteCard.kt
+    │       │   └── TicketCard.kt
+    │       └── theme/
+    │           ├── Color.kt
+    │           ├── Theme.kt
+    │           └── Type.kt
+    └── res/
+
+🎨 UI / Dizayn Talablari (Material 3)
+Rang palitrasi (Color.kt):
+kotlinval DarkNavy = Color(0xFF0B1F3A)
+val CardBlue = Color(0xFF112740)
+val AccentYellow = Color(0xFFF5C842)
+val AccentSoft = Color(0xFFFFE08A)
+val TextPrimary = Color(0xFFF0F4F8)
+val TextMuted = Color(0xFF8A9BB0)
+val Success = Color(0xFF2ECC71)
+val Danger = Color(0xFFE74C3C)
+Shriftlar — Google Fonts (Downloadable Fonts API):
+
+Sarlavhalar: Syne yoki Space Mono
+Tana: DM Sans
+
+Tema: Dark theme asosiy, Material3 ColorScheme bilan sozlangan
+Animatsiyalar:
+
+Ekranlar orasida AnimatedNavHost slide transition
+Kartalar uchun animateContentSize()
+Chipta olganda LaunchedEffect bilan pulse animatsiya
+Transport harakatini animateFloatAsState bilan ko'rsatish
+
+
+📋 Ekranlar (5 ta)
+1. 🏠 HomeScreen
+
+TopAppBar: "Assalomu alaykum, Jasur 👋" + qidiruv ikonkasi
+LazyRow: Transport kategoriyalar (Avtobus, Metro, Taksi, Poezd) — FilterChip
+LazyColumn:
+
+"Tez foydalanilgan yo'nalishlar" — RouteCard x3
+"Yaqin to'xtashlar" — StopCard x2
+
+
+BottomNavigationBar (fixed)
+
+2. 🗺️ RoutesScreen
+
+SearchBar — yo'nalish qidirish (local filter)
+FilterChip row — transport turi filtri
+LazyColumn — RouteCard list:
+
+Yo'nalish raqami, nomi
+Boshlang'ich → Oxirgi bekat
+Narx, taxminiy vaqt
+Status Badge (Faol / To'xtagan)
+
+
+
+3. 🎫 TicketScreen
+
+DropdownMenu — yo'nalish tanlash
+Stepper (custom) — yo'lovchi soni
+DatePickerDialog — sana tanlash
+Narx avtomatik hisobi (route.price * count)
+Button("Chipta olish") → AlertDialog tasdiqlash
+Tasdiqlangach: QR kod (SVG Canvas bilan chizilgan yoki Box grid simulyatsiya)
+
+4. 📍 TrackingScreen
+
+Canvas bilan oddiy shahar yo'l sxemasi (chiziqlar, doiralar)
+Transport pozitsiyasi LaunchedEffect + delay(3000) bilan har 3 sekundda yangilansin
+LinearProgressIndicator — taxminiy kelish vaqti
+"Transport 2 daqiqada yetib keladi" matn
+
+5. 👤 ProfileScreen
+
+Foydalanuvchi avatar (Initials Box)
+Ismi, telefoni, balans
+LazyColumn — chipta tarixi
+Switch — Bildirishnomalar, Tungi rejim
+OutlinedButton — Chiqish (mock)
+
+
+📦 Mock Data (MockData.kt)
+kotlinobject MockData {
+
+    val routes = listOf(
+        Route(1, "bus", "45", "Chilonzor", "Yunusobod", 1500, "25 daq", true),
+        Route(2, "metro", "M1", "Hamid Olimjon", "Buyuk Ipak Yo'li", 1400, "18 daq", true),
+        Route(3, "bus", "97", "Sergeli", "Markaz", 1500, "40 daq", false),
+        Route(4, "taxi", "Yandex Go", "Istalgan joy", "Istalgan joy", 8000, "10 daq", true),
+        Route(5, "train", "T3", "Toshkent", "Samarqand", 45000, "2 soat", true)
+    )
+
+    val stops = listOf(
+        Stop(1, "Chilonzor metro", "120m", listOf("M1", "45")),
+        Stop(2, "Yunusobod 1-kvartal", "340m", listOf("97")),
+        Stop(3, "Beruniy", "500m", listOf("M2", "45"))
+    )
+
+    val user = User(
+        name = "Jasur Toshmatov",
+        phone = "+998 90 123 45 67",
+        balance = 45000
+    )
+
+    val tickets = listOf(
+        Ticket(1, "45-avtobus", "Chilonzor → Yunusobod", "2025-05-07", 1500),
+        Ticket(2, "M1-metro", "Hamid Olimjon → Buyuk Ipak Yo'li", "2025-05-06", 1400)
+    )
+}
+
+📐 Model Sinflari (model/)
+kotlindata class Route(
+    val id: Int,
+    val type: String,       // "bus", "metro", "taxi", "train"
+    val number: String,
+    val from: String,
+    val to: String,
+    val price: Int,
+    val time: String,
+    val isActive: Boolean
+)
+
+data class Stop(
+    val id: Int,
+    val name: String,
+    val distance: String,
+    val lines: List<String>
+)
+
+data class Ticket(
+    val id: Int,
+    val routeName: String,
+    val direction: String,
+    val date: String,
+    val price: Int
+)
+
+data class User(
+    val name: String,
+    val phone: String,
+    val balance: Int
+)
+
+⚙️ build.gradle (app) — kerakli dependencies
+gradledependencies {
+    // Jetpack Compose
+    implementation(platform("androidx.compose:compose-bom:2024.02.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.activity:activity-compose:1.8.2")
+
+    // Navigation
+    implementation("androidx.navigation:navigation-compose:2.7.7")
+
+    // ViewModel
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
+
+    // Google Fonts
+    implementation("androidx.compose.ui:ui-text-google-fonts:1.6.1")
+}
+
+✅ Baholash Mezonlari
+MezonBallBarcha 5 ekran to'liq ishlashi20UI dizayn sifati (Material3)20Mock data to'g'ri ishlashi15Animatsiyalar va transitions15ViewModel + StateFlow arxitekturasi15Kod toza, izohli, Kotlin best practices15
